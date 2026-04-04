@@ -8,7 +8,13 @@ import semver from "semver";
 import vtxDeviceStatusFactory from "../utils/VtxDeviceStatus/VtxDeviceStatusFactory";
 import MSP from "../msp";
 import MSPCodes from "./MSPCodes";
-import { API_VERSION_1_45, API_VERSION_1_46, API_VERSION_1_47, API_VERSION_1_48 } from "../data_storage";
+import {
+    API_VERSION_1_45,
+    API_VERSION_1_46,
+    API_VERSION_1_47,
+    API_VERSION_1_48,
+    API_VERSION_1_49,
+} from "../data_storage";
 import EscProtocols from "../utils/EscProtocols";
 import huffmanDecodeBuf from "../huffman";
 import { defaultHuffmanTree, defaultHuffmanLenIndex } from "../default_huffman_tree";
@@ -393,7 +399,7 @@ MspHelper.prototype.process_data = function (dataHandler) {
 
                     for (let i = 0; i < voltageMeterCount; i++) {
                         const subframeLength = data.readU8();
-                        if (subframeLength !== 5) {
+                        if (subframeLength !== 5 && subframeLength !== 6) {
                             for (let j = 0; j < subframeLength; j++) {
                                 data.readU8();
                             }
@@ -404,6 +410,9 @@ MspHelper.prototype.process_data = function (dataHandler) {
                                 vbatscale: data.readU8(),
                                 vbatresdivval: data.readU8(),
                                 vbatresdivmultiplier: data.readU8(),
+                                ...(semver.gte(FC.CONFIG.apiVersion, API_VERSION_1_49) && {
+                                    vbatoffset: data.readU8() / 100,
+                                }),
                             };
 
                             FC.VOLTAGE_METER_CONFIGS.push(voltageMeterConfig);
@@ -2685,6 +2694,9 @@ MspHelper.prototype.sendVoltageConfig = function (onCompleteCallback) {
             .push8(FC.VOLTAGE_METER_CONFIGS[configIndex].vbatscale)
             .push8(FC.VOLTAGE_METER_CONFIGS[configIndex].vbatresdivval)
             .push8(FC.VOLTAGE_METER_CONFIGS[configIndex].vbatresdivmultiplier);
+        if (semver.gte(FC.CONFIG.apiVersion, API_VERSION_1_49)) {
+            buffer.push8(Math.round(FC.VOLTAGE_METER_CONFIGS[configIndex].vbatoffset * 100));
+        }
 
         // prepare for next iteration
         configIndex++;

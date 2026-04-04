@@ -411,6 +411,7 @@ export function usePower() {
             FC.VOLTAGE_METER_CONFIGS[index].vbatscale = config.vbatscale;
             FC.VOLTAGE_METER_CONFIGS[index].vbatresdivval = config.vbatresdivval;
             FC.VOLTAGE_METER_CONFIGS[index].vbatresdivmultiplier = config.vbatresdivmultiplier;
+            FC.VOLTAGE_METER_CONFIGS[index].vbatoffset = config.vbatoffset;
         });
 
         currentConfigs.forEach((config, index) => {

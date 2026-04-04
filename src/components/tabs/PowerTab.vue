@@ -267,6 +267,25 @@
                                                         <span v-html="$t('powerVoltageMultiplier')"></span>
                                                     </label>
                                                 </div>
+                                                <div class="number" v-if="hasVbatOffset">
+                                                    <label>
+                                                        <input
+                                                            :id="`vbatoffset-${index}`"
+                                                            type="number"
+                                                            :name="`vbatoffset-${index}`"
+                                                            step="0.01"
+                                                            min="0"
+                                                            max="2.55"
+                                                            :aria-label="$t('powerVoltageOffset')"
+                                                            v-model.number="voltageConfigs[index].vbatoffset"
+                                                        />
+                                                        <span v-html="$t('powerVoltageOffset')"></span>
+                                                    </label>
+                                                    <span
+                                                        class="helpicon cf_tip"
+                                                        :title="$t('powerVoltageOffsetHelp')"
+                                                    ></span>
+                                                </div>
                                             </div>
                                         </td>
                                     </tr>
@@ -542,6 +561,8 @@ import FC from "../../js/fc";
 import { i18n } from "../../js/localization";
 import { usePower } from "../../composables/usePower";
 import { useInterval } from "../../composables/useInterval";
+import { API_VERSION_1_49 } from "../../js/data_storage";
+import { useFlightControllerStore } from "@/stores/fc";
 
 export default defineComponent({
     name: "PowerTab",
@@ -594,6 +615,10 @@ export default defineComponent({
 
         const calibrationVisibility = computed(() => getCalibrationVisibility());
         const numberOfBatteryProfiles = computed(() => FC.CONFIG.numberOfBatteryProfiles || 0);
+
+        const fcStore = useFlightControllerStore();
+
+        const hasVbatOffset = computed(() => fcStore.isApiVersionSupported(API_VERSION_1_49));
 
         const onBatteryProfileChange = async (value) => {
             const profileIndex = Number.parseInt(value, 10);
@@ -666,6 +691,7 @@ export default defineComponent({
         return {
             supported,
             hasBatteryProfiles,
+            hasVbatOffset,
             activeBatteryProfile,
             batteryProfileName,
             numberOfBatteryProfiles,

@@ -5348,6 +5348,12 @@
     "powerVoltageMultiplier": {
         "message": "Multiplier Value"
     },
+    "powerVoltageOffset": {
+        "message": "Offset Value [V]"
+    },
+    "powerVoltageOffsetHelp": {
+        "message": "Compensation in case there is an offset between the voltage as measured by the FC and the actual battery voltage (as measured by e.g. a multimeter) due to e.g. a reverse polarity protection diode."
+    },
     "powerAmperageHead": {
         "message": "Amperage Meter"
     },
